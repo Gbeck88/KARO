@@ -1,0 +1,113 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "triggers": {
+            "When_a_blob_is_added_or_modified_(properties_only)_(V2)": {
+                "recurrence": {
+                    "interval": 1,
+                    "frequency": "Minute",
+                    "timeZone": "AUS Eastern Standard Time"
+                },
+                "evaluatedRecurrence": {
+                    "interval": 1,
+                    "frequency": "Minute",
+                    "timeZone": "AUS Eastern Standard Time"
+                },
+                "splitOn": "@triggerBody()",
+                "metadata": {
+                    "JTJmZXhwb3J0cw==": "/exports"
+                },
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['azureblob-1']['connectionId']"
+                        }
+                    },
+                    "method": "get",
+                    "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/triggers/batch/onupdatedfile",
+                    "queries": {
+                        "folderId": "JTJmZXhwb3J0cw==",
+                        "maxFileCount": 100,
+                        "checkBothCreatedAndModifiedDateTime": false
+                    }
+                }
+            }
+        },
+        "actions": {
+            "Get_blob_content_(V2)": {
+                "runAfter": {},
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['azureblob-1']['connectionId']"
+                        }
+                    },
+                    "method": "get",
+                    "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/files/@{encodeURIComponent(encodeURIComponent('/exports/',triggerBody()?['Name']))}/content",
+                    "queries": {
+                        "inferContentType": true
+                    }
+                }
+            },
+            "Send_an_email_(V2)": {
+                "runAfter": {
+                    "Get_blob_content_(V2)": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['office365-1']['connectionId']"
+                        }
+                    },
+                    "method": "post",
+                    "body": {
+                        "To": "BarryB@kbagroup.com.au",
+                        "Subject": "KARO Run Sheet",
+                        "Body": "<p class=\"editor-paragraph\">See attached run sheet.</p>",
+                        "Bcc": "kurtm@kbainsurance.com.au;GrantB@kbainsurance.com.au;Murrayd@kbainsurance.com.au;emmahoness@kbainsurance.com.au;tiam@kbainsurance.com.au;andrewc@kbainsurance.com.au;kimm@kbainsurance.com.au;ElizaM@kbainsurance.com.au;malleka@kbainsurance.com.au;juliannec@kbainsurance.com.au;QuendaleeA@kbainsurance.com.au;TrishW@kbainsurance.com.au;TonyM@kbainsurance.com.au;CollinB@kbainsurance.com.au;ChristieM@kbainsurance.com.au",
+                        "Attachments": [
+                            {
+                                "Name": "runsheet_@{utcNow()}.ods",
+                                "ContentBytes": "@base64(body('Get_blob_content_(V2)'))"
+                            }
+                        ],
+                        "Importance": "Normal"
+                    },
+                    "path": "/v2/Mail"
+                }
+            }
+        },
+        "outputs": {},
+        "parameters": {
+            "$connections": {
+                "type": "Object",
+                "defaultValue": {}
+            }
+        }
+    },
+    "parameters": {
+        "$connections": {
+            "type": "Object",
+            "value": {
+                "azureblob-1": {
+                    "id": "/subscriptions/791ce782-21ca-4ca7-a71c-363245b95304/providers/Microsoft.Web/locations/australiaeast/managedApis/azureblob",
+                    "connectionId": "/subscriptions/791ce782-21ca-4ca7-a71c-363245b95304/resourceGroups/karo-rg/providers/Microsoft.Web/connections/azureblob-2",
+                    "connectionName": "azureblob-2",
+                    "connectionProperties": {}
+                },
+                "office365-1": {
+                    "id": "/subscriptions/791ce782-21ca-4ca7-a71c-363245b95304/providers/Microsoft.Web/locations/australiaeast/managedApis/office365",
+                    "connectionId": "/subscriptions/791ce782-21ca-4ca7-a71c-363245b95304/resourceGroups/karo-rg/providers/Microsoft.Web/connections/office365-2",
+                    "connectionName": "office365-2",
+                    "connectionProperties": {}
+                }
+            }
+        }
+    }
+}
