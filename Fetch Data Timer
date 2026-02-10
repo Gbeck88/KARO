@@ -1,0 +1,56 @@
+[
+  {
+    "name": "FetchDataFromCosmosFunctionMorning",
+    "scriptFile": "AssessorRouteOptimisationTimerFunction.dll",
+    "entryPoint": "AssessorRouteOptimisationTimerFunction.FetchDataFromCosmosFunction.RunMorning",
+    "language": "dotnet-isolated",
+    "properties": {
+      "IsCodeless": false
+    },
+    "bindings": [
+      {
+        "name": "timer",
+        "direction": "In",
+        "type": "timerTrigger",
+        "schedule": "30 7 * * 1-5",
+        "properties": {}
+      }
+    ]
+  },
+  {
+    "name": "FetchDataFromCosmosFunctionAfternoon",
+    "scriptFile": "AssessorRouteOptimisationTimerFunction.dll",
+    "entryPoint": "AssessorRouteOptimisationTimerFunction.FetchDataFromCosmosFunction.RunAfternoon",
+    "language": "dotnet-isolated",
+    "properties": {
+      "IsCodeless": false
+    },
+    "bindings": [
+      {
+        "name": "timer",
+        "direction": "In",
+        "type": "timerTrigger",
+        "schedule": "0 13 * * 1-5",
+        "properties": {}
+      }
+    ]
+  },
+  {
+    "name": "FetchDataFromCosmosFunctionEvening",
+    "scriptFile": "AssessorRouteOptimisationTimerFunction.dll",
+    "entryPoint": "AssessorRouteOptimisationTimerFunction.FetchDataFromCosmosFunction.RunEvening",
+    "language": "dotnet-isolated",
+    "properties": {
+      "IsCodeless": false
+    },
+    "bindings": [
+      {
+        "name": "timer",
+        "direction": "In",
+        "type": "timerTrigger",
+        "schedule": "0 17 * * 1-5",
+        "properties": {}
+      }
+    ]
+  }
+]
